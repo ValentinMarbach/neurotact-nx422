@@ -2,6 +2,13 @@
 
 Newest entry on top. Format: `## YYYY-MM-DD` then done / next / blocked.
 
+## 2026-12-07
+- Done: repo overview (open conflicts, Heliya's unmerged branch: DECISIONS.md conflict, C8 numbering clash).
+- Done: slide skeleton + script → `wip/2026-12-07_slides_draft/` (4 parts: how it works, state of the art vs NeuroTact, components along the pipeline, conclusion).
+- Done: 3D animation scripts and videos (V1–V3, 26.11) added → `wip/2026-11-26_3D_animation/`.
+- Next: agree the slide structure and speakers with the team; merge Heliya's branch (renumber my C8 → C11); update the video after C1 and D-016.
+- Blocked: C1 and C7 still open; video shows the 8 × 8 @ 800 µm square and D-008 data rates.
+
 ## 2026-11-27
 - Done: C1 + opening note → `wip/2026-11-27_C1_opening/` (proposal: 6.0 × 1.2 mm strip; opening ≥ ~15 × 15 mm; 3b depth planned per patient). Final English text for the integration paragraphs. Added C8 to DECISIONS; 6 BibTeX entries.
 - Done: LSE1 v2 (Q&A 1 p. + full explanations 4 p.) updated to today's decisions → `wip/2026-11-27_LSE1_v2/`
