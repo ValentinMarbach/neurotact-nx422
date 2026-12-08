@@ -2,6 +2,12 @@
 
 Newest entry on top. Format: `## YYYY-MM-DD` then done / next / blocked.
 
+## 2026-12-08
+- Done: merged PR #22 (27 Nov decisions + Heliya's branch, with her alignment commit).
+- Done: fixed V1–V7 from Heliya's *scientific problems to fix* in LSE1 v2 (PDFs rebuilt) and DECISIONS C7: Shannon 1.85/1.5, compliance +2 V, 49 kΩ fresh access resistance, McCreery 4 nC condition, thumb–index 5.7 mm, self-check from onset voltage step.
+- Decided (LSE1 proposals): C1 = 4 × 16 strip at 400 µm (LSE1 v2 now agrees with the C1 note); C7 = 0–60 µA, 12 nC/phase, ±10 V, SIROF bias.
+- Next: get C1 and C7 agreed at the 9 Dec rehearsal; update the video (PITCH, data rates).
+
 ## 2026-12-07
 - Done: repo overview (open conflicts, Heliya's unmerged branch: DECISIONS.md conflict, C8 numbering clash).
 - Done: slide skeleton + script → `wip/2026-12-07_slides_draft/` (4 parts: how it works, state of the art vs NeuroTact, components along the pipeline, conclusion).
