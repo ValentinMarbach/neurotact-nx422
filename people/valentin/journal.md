@@ -6,6 +6,7 @@ Newest entry on top. Format: `## YYYY-MM-DD` then done / next / blocked.
 - Done: repo overview (open conflicts, Heliya's unmerged branch: DECISIONS.md conflict, C8 numbering clash).
 - Done: slide skeleton + script → `wip/2026-12-07_slides_draft/` (4 parts: how it works, state of the art vs NeuroTact, components along the pipeline, conclusion).
 - Done: 3D animation scripts and videos (V1–V3, 26.11) added → `wip/2026-11-26_3D_animation/`.
+- Done (evening): read Alae's *decisions and open gaps* (7 Dec); wrote `00_admin/meetings/2026-11-27.md`, added D-025–D-028, merged Heliya's branch with them (PR), my craniotomy conflict renumbered C8 → C11, new C12 (arm stop).
 - Next: agree the slide structure and speakers with the team; merge Heliya's branch (renumber my C8 → C11); update the video after C1 and D-016.
 - Blocked: C1 and C7 still open; video shows the 8 × 8 @ 800 µm square and D-008 data rates.
 
