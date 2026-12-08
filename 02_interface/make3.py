@@ -187,7 +187,7 @@ def buildup():
 
 # ---------------------------------------------------------------- C. structure
 def structure():
-    s = W(1140, 1640, top=55)
+    s = W(1140, 1560, top=55)
     # ---- panel 1: comb + ribbon (top view)
     s.t(40, 92, "1 · One comb (top view, not to scale)", 22, INK, "700")
     cx0, pitch = 110, 56
@@ -272,9 +272,9 @@ def structure():
     s.t(X0 + 50 * U, Y0 - 16, "SIROF site, 20 × 54 µm", 18, SIROF, "700", "middle")
     s.t(X0 + 100 * U, Y0 - 16, "dashed: window in polyimide layer 2", 17, "#8a6414", anchor="middle")
     # ---- panel 4: array layout (top view, to scale in the strip direction)
-    s.t(40, 1230, "4 · Array layout, top view: 4 rows × 16 shanks at 400 µm = 8 combs of 8", 22, INK, "700")
+    s.t(40, 1150, "4 · Array layout, top view: 4 rows × 16 shanks at 400 µm = 8 combs of 8", 22, INK, "700")
     U4 = 0.1                     # 1 µm = 0.1 px  -> 400 µm pitch = 40 px
-    ax0, ay0 = 280, 1300
+    ax0, ay0 = 280, 1220
     for r in range(4):
         for c in range(16):
             x = ax0 + c * 40; y = ay0 + r * 40
@@ -294,8 +294,8 @@ def structure():
     s.t(ax0 + 15 * 40 + 150, ay0 + 1.5 * 40 + 6, "1.2 mm", 18, INK, "700")
     s.t(ax0 + 4 * 40, ay0 + 3 * 40 + 46, "comb A (8)", 17, "#9c7424", anchor="middle")
     s.t(ax0 + 11.5 * 40, ay0 + 3 * 40 + 46, "comb B (8)", 17, "#9c7424", anchor="middle")
-    s.t(40, 1522, "Each ribbon has 32 lines of 5 µm with 5 µm spaces (0.32 mm), so four of them fit side by side in the 0.4 mm row pitch.", 17, SUB)
-    s.legend([(PI, "Polyimide"), (MET, "Ti / Pt / Ti tracks"), (SIROF, "SIROF site (window)")], 40, 1580, 250)
+    s.t(40, 1442, "Each ribbon has 32 lines of 5 µm with 5 µm spaces (0.32 mm), so four of them fit side by side in the 0.4 mm row pitch.", 17, SUB)
+    s.legend([(PI, "Polyimide"), (MET, "Ti / Pt / Ti tracks"), (SIROF, "SIROF site (window)")], 40, 1500, 250)
     return s.save("8c_structure")
 
 
