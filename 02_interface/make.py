@@ -121,7 +121,7 @@ def fabrication():
         s.arrow([(x - 4, y + h / 2), (pos[i + 1][0] + BW + 4, y + h / 2)], BLUE)
     s.box(XS[2], 250, BW, 80, "Risk: platinum cracking", "Srik saw cracks at 100 nm Pt; our 200 nm stack is thicker but untested", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
     s.box(XS[2], 535, BW, 80, "Risk: SIROF adhesion", "Delamination from polyimide is plausible, not shown", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
-    s.box(XS[0], 535, BW, 80, "Risk: anodic release", "Shown for Al in NaCl (Metz 2005), not for this stack; check the Pt and SIROF", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
+    s.box(XS[1], 535, BW, 80, "Risk: anodic release", "Shown for Al in NaCl (Metz 2005), not for this stack; check the Pt and SIROF", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
     s.caption(665, ["Seven steps, four masks, on one wafer. Route follows the Srik template; changes: PI-2611, a two-layer stack, O₂ plasma activation steps.",
                     "After release: comb and ribbon are one piece of polyimide, so there is no bond at the shank end."])
     return s.save("1_fabrication")
