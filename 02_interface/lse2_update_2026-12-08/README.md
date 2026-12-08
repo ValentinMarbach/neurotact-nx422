@@ -6,6 +6,6 @@ Owner: Defne. Status: **proposed**, not yet reconciled with the tables in `../RE
 |---|---|
 | `LSE2_answers_D1-D9.md` | Answers to the nine LSE2 problems, plus the Shannon and compliance corrections and the open C5 question |
 | `LSE2_answers_G-items.md` | Answers to the LSE2 gaps G2, G3, G12, G15–G20, G27, G28, galvanic corrosion, fallback release |
-| `figures/` | Diagrams 1–7 as PNG with their sources `make.py` and `make2.py` (6 = masks, 7 = true-scale cross-section). They replace the older `../1_fabrication.png` … `../5_limits.png` once the team agrees |
+| `../1_fabrication.png` … `../7_crosssection.png` | The figures themselves, now replacing the older versions in `02_interface/` (1–5 redrawn, 6 = masks and 7 = true-scale cross-section are new). Sources: `../make.py`, `../make2.py` |
 
 Open for the team: C5 (400 µm vs ~700 µm bare tip) and C1 (pitch).

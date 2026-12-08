@@ -9,7 +9,7 @@ Proposed by Defne, not yet validated by the team. Calculations are `(calc)`.
 | D3 | Agreed | R = ρ/(4a). 50 kΩ needs ~1000 µm² at ρ = 3.5 Ω·m, ~7,800 µm² (a ≈ 50 µm) at ρ ≈ 10 Ω·m. 4000 µm² matches neither. |
 | D4 | Agreed | LSE1 cites no higher resistivity. 140 kΩ ⇔ ρ ≈ 10 Ω·m at a 1000 µm² disc: an unsourced chronic (scar) estimate. |
 | D5 | Agreed | 100 µA x 200 µs = 20 nC → k = 1.60, above the usual safe 1.5. Shannon does not apply to microelectrodes (Cogan 2016). Cap 50 µA = 10 nC → k = 1.0. 100 µA only at 100 µs, and then needs ±16 V. |
-| D6 | Use 20/200/20 nm | D-003 and the 2-pager value; 100 nm Pt cracked in Srik. Figures 1–2 redrawn (`figures/`). |
+| D6 | Use 20/200/20 nm | D-003 and the 2-pager value; 100 nm Pt cracked in Srik. Figures 1–2 redrawn (`../1_fabrication.png`, `../2_materials.png`). |
 | D7 | Agreed | ~15 x 15 mm (C11), not 10 x 5 mm. Surgery figure updated, marked as layout estimate, still open. |
 | D8 | Agreed | 49–140 kΩ is access resistance, not 1 kHz impedance. Read the voltage step at pulse onset ÷ current; compare sites with each other and with their day-one value. |
 | D9 | Aligned to D-012 | 8 combs of 8, 32 lines per comb. 4 x 16 stays an open option in C1. |
@@ -24,4 +24,4 @@ C5 lists a ~690–700 µm bare tip with 17–33 steps. The 18–36 steps in the 
 
 ## Also in this folder
 - `LSE2_answers_G-items.md`: answers to the LSE2 gaps G2, G3, G12, G15–G20, G27, G28, galvanic corrosion, fallback release.
-- `figures/`: 1–7 PNGs with their sources `make.py`, `make2.py` (6 = masks, 7 = true-scale cross-section).
+- `../1_fabrication.png` … `../7_crosssection.png` with sources `../make.py`, `../make2.py` (6 = masks, 7 = true-scale cross-section).
