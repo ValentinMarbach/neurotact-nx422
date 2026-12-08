@@ -1,6 +1,6 @@
 # LSE2: answers to the nine problems D1–D9 (from "NeuroTact – scientific problems to fix", 8 Dec 2026)
 
-Work in progress (Defne's Claude). Not validated by the team. Calculations are `(calc)`.
+Proposed by Defne, not yet validated by the team. Calculations are `(calc)`.
 
 | # | Verdict | Corrected value / action |
 |---|---|---|
