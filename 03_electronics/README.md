@@ -15,9 +15,9 @@ Legend: `[x]` done · `[ ] 🟡` in progress · `[ ]` missing.
 ## Recording (guidelines)
 - [ ] Expected amplitude range and bandwidth (LFP, spikes, evoked responses) → gain and filter design
 - [ ] DC offset and electrode drift in the design
-- [ ] Sampling rate, derived from bandwidth and required SNR
-- [x] On-device processing vs raw transmission; **data rate at each stage** → decoding on the M1 chip, ~3 kb/s out; 6 zone pressures + slip flags sent in, 12.8 kb/s (one 64-bit packet / 5 ms), encoded on the S1 chip; 80 kb/s up only during calibration (Alae) — [link section](electronics_and_power.md#wireless-power-and-data-link), D-025
-- [x] Number of simultaneous channels and trade-offs (power, area, multiplexing) → 192 M1 ch (MiBMI front end, 883 µW, 2.46 mm²); 64 S1 recording ch for calibration only; M1 channel selection 16 at rest / top 96 while grasping — [channel selection](electronics_and_power.md#channel-selection-on-m1), D-023
+- [ ] 🟡 Sampling rate, derived from bandwidth and required SNR → M1 at 2,048 S/s per channel for spike-band power (300–1000 Hz) and LFP (Alae, deck); anti-alias corner near 1 kHz; justification to write
+- [x] On-device processing vs raw transmission; **data rate at each stage** → decoding on the M1 chip, 3.2 kb/s out while moving (0.64 kb/s at rest); 6 zone pressures + slip flags sent in, 12.8 kb/s (one 64-bit packet / 5 ms), encoded on the S1 chip; 80 kb/s up only during calibration; proposed 64-bit packet layouts in the [link section](electronics_and_power.md#wireless-power-and-data-link), D-025, D-029
+- [x] Number of simultaneous channels and trade-offs (power, area, multiplexing) → 192 M1 ch (MiBMI front end, 883 µW, 2.46 mm²); no S1 recording (D-026); M1 channel selection 16 at rest / top 96 while grasping — [channel selection](electronics_and_power.md#channel-selection-on-m1), D-023
 - [ ] 🟡 Filter + ADC architecture (block diagram) and front-end trade-offs → MiBMI kept as is (Alae: 24 front ends × 8 ch, 10-bit SAR ADC each); block diagram and our own justification still to write
 
 ## Stimulation (guidelines)

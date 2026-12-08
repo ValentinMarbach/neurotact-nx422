@@ -1,18 +1,10 @@
 # NeuroTact — Electronics and Power: Design Choices and Budgets
 
-> **Update 2026-12-07 (team meeting 27 Nov, see `DECISIONS.md`)** — some choices below were changed after this
-> document was written; the decision log wins:
-> - Touch encoding runs **on the S1 chip**; the robot side sends 6 zone pressures + slip flags, not intensities (D-025, supersedes D-016).
-> - Calibration = one session in the clinic + daily electrode self-check + weekly threshold staircase; **no S1 recording**, no daily decoder retraining (D-026).
-> - No blanking link between the chips; M1 artefact is filtered (D-027).
-> - Decoder: ridge regression first, the 32-unit network only if clearly better (D-028) — the power rows stay as an upper bound.
-
-
-Heliya Shakeri · last updated 26 Nov 2026 · PDF export: [`NeuroTact_Electronics_and_Power.pdf`](NeuroTact_Electronics_and_Power.pdf)
+Heliya Shakeri · last updated 8 Dec 2026, aligned with the 27 Nov decisions (D-025 to D-028) · PDF export: [`NeuroTact_Electronics_and_Power.pdf`](NeuroTact_Electronics_and_Power.pdf)
 
 ## Summary
 
-The NeuroTact electronics dissipate an estimated 2.2 mW while grasping, 3.9 mW in the worst case and 2.1 mW at rest. That is about a quarter of the 15 mW ceiling we set to keep tissue heating below 1 °C. NeuroTact is for people with tetraplegia after cervical spinal cord injury: it decodes movement from M1 to drive a robot arm and hand, and restores touch through S1. The design records from two platinum Utah arrays in M1 and stimulates through a 256-site SIROF polyimide array in S1, driven monopolarly by 64 current sources at ±4 V compliance behind DC-blocking capacitors. Both chips sit in one skull-recessed titanium package; the receiving coil lies beside it, and a single 13.56 MHz inductive link carries power and data. Touch features are computed on the robot side and sent in as one small packet every 5 ms, so the electronic part of the touch loop takes about 5–20 ms.
+The NeuroTact electronics dissipate an estimated 2.2 mW while grasping, 3.9 mW in the worst case and 2.1 mW at rest. That is about a quarter of the 15 mW ceiling we set to keep tissue heating below 1 °C. NeuroTact is for people with tetraplegia after cervical spinal cord injury: it decodes movement from M1 to drive a robot arm and hand, and restores touch through S1. The design records from two platinum Utah arrays in M1 and stimulates through a 256-site SIROF polyimide array in S1, driven monopolarly by 64 current sources at ±4 V compliance behind DC-blocking capacitors. Both chips sit in one skull-recessed titanium package; the receiving coil lies beside it, and a single 13.56 MHz inductive link carries power and data. The robot side sends the hand's zone pressures and slip flags in one small packet every 5 ms, and the S1 chip turns them into currents, so the electronic part of the touch loop takes about 5–20 ms.
 
 This section covers the electrodes, stimulator, wireless link, package and the power and latency budgets. Every number is either measured in a cited study or estimated, with the assumption stated.
 
@@ -26,7 +18,7 @@ We stimulate S1 through our polyimide array: 64 shanks with 4 SIROF sites each, 
 
 The safety margin depends on the coating's real charge-injection capacity. SIROF on polyimide injects 1–9 mC/cm² depending on pulse width and area ([Cogan et al., 2009](https://www.pubmed.gov/18837458/)). So 0.8 mC/cm² is safe, but only 1.25× below the bottom of that range. Flexible polyimide shanks with SIROF plus PEDOT:PSS were pulsed at 2.3 mC/cm² (75 % of their maximum) for over 10 billion pulses with barely any change in impedance ([Chalmers flexible-shank study](https://research.chalmers.se/publication/540345/file/540345_Fulltext.pdf)). We therefore keep the 40 µA cap in hardware and keep PEDOT:PSS over SIROF as the fallback coating.
 
-Shannon's limit was derived for large electrodes. For microelectrodes, McCreery and colleagues showed that charge per phase also matters, and some of their limits sit below our 8 nC. Human S1 trials, however, have stimulated at up to 100 µA × 200 µs = 20 nC per phase for years ([Hughes et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8500669)), so 8 nC is well inside clinical experience.
+Shannon's criterion was fitted on large discs on the surface of cat cortex and does not apply to sites this small; the 1.85 limit quoted above comes from Cogan et al. (2016), so we keep k only as a reference point. For microelectrodes the better measure is charge per phase: tissue damage has been reported from about 4 nC per phase (Cogan et al., 2016, after McCreery), depending on frequency and duty cycle, and our 8 nC at the 40 µA cap is above that. Human S1 trials have used up to 20 nC per phase for years ([Hughes et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8500669)), but on sites about twice as large as ours. The SIROF charge-injection values above are also bench values with a bias applied; in tissue they are several times lower, and unbiased SIROF saturates near 50 µA at 200 µs. The current range is therefore still open in the team (conflict C7): a 40 µA cap at ±4 V (this document), 0–60 µA at about ±8 V, or 0–100 µA with a charge cap of 10–12 nC per phase at ±12 V. Anything above about 50 µA needs an anodic bias on the SIROF sites. Instead of the proposed 15 s on / 15 s off duty cycle, which would cut touch off in the middle of a grasp, we propose a hardware limit on the total charge each site delivers over a sliding window.
 
 For the stimulator design we take a site impedance of 50 kΩ at 1 kHz. Those same flexible shanks measured 46.5 kΩ at 1 kHz on 15 × 15 µm sites. Our sites are about 4× larger, so 50 kΩ is a conservative upper value. It should be replaced by a measurement on our own sites.
 
@@ -60,15 +52,17 @@ Stimulation power is small, even in the worst case. The real unknown is site imp
 
 **Power loss.** The implant has no battery, so removing the headpiece or bumping the coil cuts power. A power-on reset and a brownout detector disable all 64 drivers and open the switch matrix as soon as the rectified supply drops, and stimulation restarts only after the start-up check. Separately, stimulation ramps to zero if no valid touch packet arrives for 15 ms.
 
-**Start-up and memory.** The 1 kB site table (thresholds, maxima, groups and usable flags) is kept in non-volatile memory on the S1 chip. The decoder's 0.88 Mbit of weights sit in SRAM, which loses its content without power, so the headpiece stores them and reloads them over the 106 kb/s downlink at start-up: 0.88 Mbit / 106 kb/s ≈ 8.3 s. Stimulation and decoding stay off until both the table and the weights pass a CRC check.
+**Start-up and memory.** The 1 kB site table (thresholds, maxima, groups and usable flags) and the 8 encoder coefficients are kept in non-volatile memory on the S1 chip. The decoder's weights sit in SRAM, which loses its content without power, so the headpiece stores them and reloads them over the 106 kb/s downlink at start-up. The linear decoder (768 weights of 8 bits, 6.1 kbit) reloads in about 0.06 s; the 32-unit network, if it is used, needs 0.88 Mbit / 106 kb/s ≈ 8.3 s. Stimulation and decoding stay off until both the table and the weights pass a CRC check.
 
-**Impedance check.** The S1 chip estimates each site's impedance from its own stimulation pulses: one shared ADC behind a multiplexer samples the electrode voltage at the end of a phase, and the voltage divided by the known current gives the impedance. This needs no recording front end, so it works whether or not S1 recording is kept. Open or degraded sites are flagged and routed around by the switch matrix, and the measured values replace our 50 kΩ assumption in the compliance budget.
+**Daily self-check.** Once a day, for about a minute, the S1 chip sends a 5 µA pulse, too weak to feel, through every site. One shared ADC behind a multiplexer samples the electrode voltage at the end of each phase, so the chip needs no recording front end. From the same samples it computes the site resistance R = V / I and checks the electrode potential against two limits (Eₘc above −0.6 V, interphase above −1.5 V). A site is flagged if R doubles or falls to a quarter, if its driver hits the compliance limit, or if either potential limit is crossed; the switch matrix then moves its group to another depth on the same shank. The measured resistances also replace our 50 kΩ assumption in the compliance budget.
 
 ## Wireless power and data link
 
-One 13.56 MHz inductive link carries both power and data. Its receiving coil sits outside the titanium package, beside it on the skull, because a metal case would block the field. The materials team notes that Wise et al. recommend carriers below 10 MHz for links of a few centimetres; we keep 13.56 MHz because the demodulators and batteryless links cited here run at it, and 6.78 MHz remains the alternative to decide with the materials team. Data going in uses amplitude-shift keying (ASK) at a raw rate of about 106 kb/s. Data coming out uses load-shift keying (LSK) at 100 kb/s or more. There is no radio inside the body. A batteryless implant already runs half-duplex 106 kb/s down and 30 kb/s up over one 13.56 MHz power link ([Sensors and Actuator Networks, 2025](https://www.mdpi.com/2224-2708/14/5/92)). Passive phase-shift keying reaches 1.35 Mb/s up over the same carrier ([UCL PPSK](https://discovery-pp.ucl.ac.uk/id/eprint/1529004/1/07569109.pdf)). So our need is well inside what has been demonstrated.
+One 13.56 MHz inductive link carries both power and data. Its receiving coil sits outside the titanium package, beside it on the skull, because a metal case would block the field. The materials team notes that Wise et al. recommend carriers below 10 MHz for links of a few centimetres; we keep 13.56 MHz because it is an ISM band with standard NFC parts, it allows a small implanted coil, and the demodulators and batteryless links cited here run at it. Its losses are budgeted explicitly: the rectifier loses 30 % (row 11 of the power table) and coil-to-coil coupling through the scalp is 10–30 %, which sets the headpiece power below. 6.78 MHz would lower tissue absorption at the cost of a larger coil. Data going in uses amplitude-shift keying (ASK) at a raw rate of about 106 kb/s. Data coming out uses load-shift keying (LSK) at 100 kb/s or more. There is no radio inside the body. A batteryless implant already runs half-duplex 106 kb/s down and 30 kb/s up over one 13.56 MHz power link ([Sensors and Actuator Networks, 2025](https://www.mdpi.com/2224-2708/14/5/92)). Passive phase-shift keying reaches 1.35 Mb/s up over the same carrier ([UCL PPSK](https://discovery-pp.ucl.ac.uk/id/eprint/1529004/1/07569109.pdf)). So our need is well inside what has been demonstrated.
 
-The raw bit rate matters more than the average traffic. Our average traffic is small: about 3 kb/s out (arm commands) and about 13 kb/s in (one 64-bit touch packet every 5 ms). What sets latency is how long one packet spends on air. A 64-bit packet takes 21 ms at 3 kb/s, 2.1 ms at 30 kb/s, and about 0.6 ms at 100 kb/s. We therefore specify raw rates of at least 100 kb/s each way, even though the average load is small. The one heavy stream is calibration: the M1 chip then sends all 192 channel features every 20 ms, 192 × 8 bits / 20 ms = 76.8 kb/s, about 80 kb/s with headers. This fits the 100 kb/s raw uplink because touch packets are paused during that step.
+The raw bit rate matters more than the average traffic. Our average traffic is small: 3.2 kb/s out while moving (one 64-bit decoder packet every 20 ms; 0.64 kb/s at rest, one every 100 ms) and 12.8 kb/s in (one 64-bit touch packet every 5 ms). What sets latency is how long one packet spends on air. A 64-bit packet takes 21 ms at 3 kb/s, 2.1 ms at 30 kb/s, and about 0.6 ms at 100 kb/s. We therefore specify raw rates of at least 100 kb/s each way, even though the average load is small. The one heavy stream is calibration: the M1 chip then sends all 192 channel features every 20 ms, 192 × 8 bits / 20 ms = 76.8 kb/s, about 80 kb/s with headers. This fits the 100 kb/s raw uplink because touch packets are paused during that step.
+
+We propose these packet layouts, to agree with the computing part. Uplink: 4 decoder outputs of 11 bits (3D velocity and hand opening) + engagement score 4 + sequence number 4 + CRC 8 + 4 spare = 64 bits. Downlink: 6 zone pressures of 8 bits + 6 slip bits + CRC 8 + 2 spare = 64 bits. Neither needs a header, because the link layer marks the start of each frame and the half-duplex schedule tells the two directions apart.
 
 The link is half-duplex, so the two directions take turns. Each 5 ms frame holds one 0.6 ms downlink packet, and one 0.64 ms uplink packet is needed every 20 ms, so the uplink fits easily in the 4.4 ms left in a frame.
 
@@ -78,14 +72,14 @@ On the implant side, the rectifier and regulators set how much of the received p
 
 ## Tactile features: measure, analyze, encode
 
-The hand measures, a program on the robot side analyzes the sensors and computes the stimulation intensity for each zone, the external headpiece forwards it through the link, and the S1 chip turns it into pulses on the right electrodes. The robot-side program runs on a small computer beside the robot, not inside the UR control box: the ur\_rtde library that sends arm commands is a client that runs on an external computer, and code inside the control box would have to be packaged as a URCap.
+The hand measures, a program on the robot side extracts the touch features (zone pressures and slip), the external headpiece forwards them through the link, and the S1 chip applies the encoder rule and turns the result into pulses on the right electrodes. The outside never computes a current: the implant alone decides every current, next to its site table and its hardware limits (team decision of 27 Nov). The robot-side program runs on a small computer beside the robot, not inside the UR control box: the ur\_rtde library that sends arm commands is a client that runs on an external computer, and code inside the control box would have to be packaged as a URCap.
 
 | Stage | Where | What it does |
 | --- | --- | --- |
 | Measure | PSYONIC hand and UR arm (bought) | 12 fingertip sensors on thumb and index, 6 per finger ([PSYONIC API](https://pypi.org/project/ability-hand/)); finger positions and motor current; wrist force and torque ([UR5e datasheet](https://cdn.elmark.com.pl/34833)) |
-| Analyze | Robot side: small computer beside the robot | Per finger: zone pressures, contact state, onset and release, slip, optional stiffness; biomimetic intensity per zone; grip reflex on slip |
-| Forward | External headpiece | One 64-bit packet per 5 ms through the 13.56 MHz link, about 13 kb/s |
-| Encode and stimulate | S1 chip | Per-electrode scaling, 40 µA hardware cap, pulse timing, link-loss safety, recalibration |
+| Extract | Robot side: small computer beside the robot | Per finger: 3 zone pressures, slip flags; grip reflex on slip |
+| Forward | External headpiece | One 64-bit packet per 5 ms through the 13.56 MHz link, 12.8 kb/s |
+| Encode and stimulate | S1 chip | Contact state, onset and release, encoder rule per zone, per-electrode scaling, current cap, pulse timing, link-loss safety |
 
 Slip is flagged when, during holding, the pressure on a finger drops suddenly while its motor current stays the same (the hand still grips as hard), when the centre of pressure moves quickly across the finger's 6 sensors, or when sideways force at the wrist nears the grip force. Because the analysis runs outside the body, the wrist force costs no link bandwidth. Stiffness is the rise in force per unit of finger closure in the first \~100 ms after contact. The hand closes at a steady speed, so the onset term already tracks how fast force rises, and stiffness may come across without a new term; we test that first with foam, rubber and wooden objects.
 
@@ -95,24 +89,24 @@ The encoder rule gains one term: a short high-frequency burst on slip, computed 
 
 ### Processing on the robot side and on the S1 chip
 
-The work is split in two. Every 5 ms frame (200 Hz), the robot-side program runs steps 1–6 and the S1 chip runs steps 7–10.
+The work is split in two. Every 5 ms frame (200 Hz), the robot-side program runs steps 1–4 and the S1 chip runs steps 5–10.
 
 1. Robot side: read the 12 fingertip sensors, finger positions, motor current and wrist force; subtract each sensor's offset and apply its gain.
-2. Sum each finger's sensors per zone (tip, middle, base: 2 sensors each) and in total.
-3. Update each finger's contact state (none, onset, hold, release), with hysteresis on the contact threshold.
-4. Low-pass the frame-to-frame force change: its positive part is the onset term, its negative part the release term.
-5. Flag slip as above, tighten the grip at once (the reflex) and hold a burst flag for about 50 ms; optionally estimate stiffness over the first 100 ms of contact.
-6. Compute the intensity per zone with the rule above, clipped to 0–1, and pack the 6 zone intensities with a header and CRC into one 64-bit packet.
-7. S1 chip: check the packet's CRC. After 3 missing or corrupt frames (15 ms), stimulation ramps to zero.
-8. Set each zone's pulse rate from its intensity, from about 50 Hz while holding to 300 Hz in bursts.
-9. For each of the zone's 4 sites: current = threshold + intensity × (maximum − threshold), then the 40 µA hardware cap.
-10. Fire all active sites together and signal the M1 chip to blank 1 ms of recording.
+2. Sum each finger's sensors per zone (tip, middle, base: 2 sensors each).
+3. Flag slip as above and tighten the grip at once (the reflex); the hand command is the tighter of the decoded closure and the reflex, so the reflex never opens the hand against the patient.
+4. Pack the 6 zone pressures (8 bits each), 6 slip bits and a CRC into one 64-bit packet.
+5. S1 chip: check the packet's CRC. After 3 missing or corrupt frames (15 ms), stimulation ramps to zero.
+6. Update each finger's contact state (none, onset, hold, release), with hysteresis on the contact threshold.
+7. Low-pass the frame-to-frame force change: its positive part is the onset term, its negative part the release term; a slip bit starts a burst held for about 50 ms.
+8. Compute the intensity per zone with the rule above, clipped to 0–1, and set the zone's pulse rate from it, from about 50 Hz while holding to 300 Hz in bursts.
+9. For each of the zone's 1–4 recruited sites: current = threshold + intensity × (maximum − threshold), then the hardware current cap.
+10. Fire all active sites together.
 
-The coefficients a, b, c and d live in the robot-side program and are shared per finger, not set per site. They are fitted on TouchSim and adjusted with the patient's reports, so retuning them is a software update outside the body. Each site on the S1 chip stores only its threshold, maximum, group number and a usable flag, about 3 bytes, so the 256-site table takes under 1 kB of non-volatile memory. Recalibration from evoked responses updates only the thresholds and maxima.
+The coefficients a, b, c and d are shared per finger, not set per site: 8 values in total, stored in the S1 chip's non-volatile memory. They are fitted on TouchSim and adjusted with the patient's reports, and written over the link from the headpiece in the clinic, so retuning them needs no surgery. Each site stores only its threshold, maximum, group number and a usable flag, about 3 bytes, so the 256-site table takes under 1 kB. The weekly threshold staircase updates only the thresholds and maxima, by at most ±20 % per session; a maximum can only go down, and the hardware cap never changes.
 
-The chip's share is the packet check and 24 electrode scalings per frame, a few thousand operations per second and well under 0.1 µW, so row 5 of the power table is unchanged. The robot side's share is trivial for any small computer.
+The chip's share is the packet check, the contact state and the rule for 6 zones, and up to 24 electrode scalings per frame: a few thousand operations per second, well under 0.1 µW, so row 5 of the power table is unchanged. The robot side's share is trivial for any small computer.
 
-We run the analysis on the robot side for four reasons. It is easier to retune. It sends less through the skin: about 13 kb/s instead of 36 kb/s of raw sensor values, and 0.6 ms of airtime per packet instead of 1.7 ms. It keeps the implant chip simpler, with less to verify and nothing to update after surgery. And the grip reflex can act without a round trip through the implant. It costs no robustness, because if the link drops no touch data reaches the implant wherever the analysis runs. Processing load was not the reason: on the chip the same analysis would cost under 0.1 µW.
+We split the work this way for safety. The implant alone decides every current, next to the site table and the hardware limits, so no fault or bad packet outside the body can command a current. Feature extraction stays outside, where the wrist force and the motor current are available, where it can be retuned freely, and where the grip reflex acts without a round trip through the implant. The packet is the same size either way: 64 bits every 5 ms, 12.8 kb/s, and 0.6 ms of airtime, instead of about 36 kb/s if the raw sensor values were sent. If the link drops, stimulation ramps to zero within 15 ms.
 
 The hand is powered from the arm side, not from the implant budget. The UR marketplace listing asks for a 12 V supply of 10 A or more ([Ability Hand for UR](https://www.universal-robots.com/marketplace/products/01tTt00000BlAFJIA3/)), which a UR5e tool flange may not provide, so a separate supply may be needed.
 
@@ -143,8 +137,8 @@ The implant dissipates about 2.2 mW while grasping, 3.9 mW in the worst case and
 | 1 | M1 recording, 192 ch | 0.883 | 0.883 | 0.883 | Measured |
 | 2 | NN decoder (32-unit): compute + weight memory | 0.016 | 0.016 | 0.005 | Calculated from measured energies |
 | 3 | LFP gate | 0.002 | 0.002 | 0.002 | Calculated |
-| 4 | S1 recording, 64 ch (calibration only) | 0 | 0 | 0 | Scaled from row 1; 0.294 mW for a few minutes a day |
-| 5 | Electrode mapping + pulse sequencer | 0.010 | 0.010 | 0.010 | Calculated + assumption |
+| 4 | S1 recording (none in this design) | 0 | 0 | 0 | No recording in S1 (team decision 27 Nov) |
+| 5 | Touch encoder + electrode mapping + pulse sequencer | 0.010 | 0.010 | 0.010 | Calculated + assumption |
 | 6 | Stimulation delivered | 0.051 | 1.229 | 0 | Calculated |
 | 7 | Driver bias, 64 drivers | 0.353 | 0.353 | 0.353 | Measured per driver, 2× margin |
 | 8 | ASK demodulator + LSK modulator | 0.050 | 0.050 | 0.050 | Measured + assumption |
@@ -155,7 +149,7 @@ The implant dissipates about 2.2 mW while grasping, 3.9 mW in the worst case and
 
 ### How each row is calculated
 
-**Row 1 · M1 recording.** MiBMI records 192 channels and runs a 512-channel decoder in 65 nm CMOS, consuming 883 µW in total. It is a two-chip set, a recording chip and a decoding chip, about 8 mm² together (\[EPFL\](https://actu.epfl.ch/news/an-entire-brain-machine-interface-on-a-chip-7)); the 2.46 mm² in the paper's title is the area of the BMI chipset itself ([Shaeri et al., 2024](https://x-mol.com/paper/1827401830204252160)). We charge the full 883 µW to recording alone. This over-counts, because MiBMI's own decoder is included in that figure. The front end stays on at rest, because the LFP gate needs its signal.
+**Row 1 · M1 recording.** MiBMI records 192 channels and runs a 512-channel decoder in 65 nm CMOS, consuming 883 µW in total. It is a two-chip set, a recording chip and a decoding chip, about 8 mm² together (\[EPFL\](https://actu.epfl.ch/news/an-entire-brain-machine-interface-on-a-chip-7)); the 2.46 mm² in the paper's title is the area of the BMI chipset itself ([Shaeri et al., 2024](https://x-mol.com/paper/1827401830204252160)). We charge the full 883 µW to recording alone. This over-counts, because MiBMI's own decoder is included in that figure. The front end stays on at rest, because the LFP gate needs its signal. Our M1 chip samples at 2,048 S/s per channel (spike-band power and LFP), lower than MiBMI's broadband recording; this mainly saves ADC and digital power, while the amplifiers, usually the largest part, barely change. MiBMI does not publish the breakdown, so 0.883 mW stays an upper bound.
 
 **Row 2 · NN decoder.** We use the shallow network of [Willsey et al., 2022](https://chestekresearch.engin.umich.edu/wp-content/uploads/sites/189/2022/11/Willseyetal_Nature_2022.pdf) with its hidden layers narrowed from 256 to 32 units (see Design risks, item 1). It keeps the time-feature layer (3 time bins → 16 features per electrode), uses 192 electrodes, and has 4 outputs (3D hand velocity and one hand-opening value: thumb and index make the pinch, the other fingers follow). The multiply-accumulates (MACs) per inference are:
 
@@ -169,9 +163,9 @@ The network has about 110,000 weights, which is 0.88 Mbit (0.84 Mb in binary uni
 
 **Row 3 · LFP gate.** Per channel and per sample, the gate runs one biquad band-pass filter (5 multiplies, 4 adds), then squares and accumulates (1 multiply, 1 add). That is 6 multiplies and 5 adds. With 16-bit operations at 0.62 pJ per multiply and 0.18 pJ per add (45 nm; [Pedram et al.](https://ar5iv.labs.arxiv.org/html/1602.04183)), this is 4.6 pJ per sample. At 1 kS/s on 192 channels: 1.92 × 10⁵ s⁻¹ × 4.6 pJ = 0.9 µW. Doubled for 65 nm, it is 1.8 µW, about 0.002 mW.
 
-**Row 4 · S1 recording.** From row 1, 883 µW / 192 channels = 4.6 µW per channel, an upper bound; for 64 channels, 64 × 4.6 µW = 0.294 mW. It runs only during calibration: the daily test pulses for recalibration, a few minutes a day. It is off while grasping, because recording on the same shanks during ±4 V pulses would saturate the front end. In the daily mean it is negligible.
+**Row 4 · S1 recording.** There is none. The team decided on 27 Nov not to record in S1: calibration uses the patient's answers in a weekly threshold staircase, and the daily self-check reads electrode voltages through one shared ADC (row 9), not through recording channels. Automatic recalibration from evoked responses is a next step; it would add 64 channels at about 4.6 µW each (0.29 mW) while they run.
 
-**Row 5 · Electrode mapping and pulse sequencer.** The touch analysis runs on the robot side. The S1 chip's share is the packet check and 24 electrode scalings per 5 ms frame, a few thousand operations per second and well under 0.1 µW. The real cost is the sequencer that times pulses for 64 drivers. We allocate 10 µW for its clock and leakage, which is an assumption.
+**Row 5 · Touch encoder, electrode mapping and pulse sequencer.** The S1 chip checks each packet, runs the encoder rule for 6 zones and scales up to 24 electrodes per 5 ms frame: a few thousand operations per second and well under 0.1 µW. The real cost is the sequencer that times pulses for 64 drivers. We allocate 10 µW for its clock and leakage, which is an assumption.
 
 **Row 6 · Stimulation delivered.** As derived in the Stimulator section, each biphasic pulse costs 64 nJ (4 V × 2 × 8 nC). A typical grasp is 8 sites × 100 Hz × 64 nJ = 0.051 mW. The worst case is 64 × 300 Hz × 64 nJ = 1.229 mW.
 
@@ -179,7 +173,7 @@ The network has about 110,000 weights, which is 0.88 Mbit (0.84 Mb in binary uni
 
 **Row 8 · Data link circuits.** An EPFL ASK demodulator consumes 45 µW at 1.8 V and reaches about 2.7 Mb/s at 13.56 MHz ([Karimi et al., 2024](https://infoscience.epfl.ch/handle/20.500.14299/242865)), far above our 106 kb/s. The LSK modulator is a switch that detunes the coil; we allocate 5 µW for its gate drive, which is an assumption. The total is 0.050 mW, always on.
 
-**Row 9 · Safety monitors.** A power-on reset, a brownout detector and the link watchdog are a few comparators and a counter. We allocate 5 µW for them, which is an assumption. The impedance check's shared ADC and multiplexer are included in this allocation.
+**Row 9 · Safety monitors.** A power-on reset, a brownout detector and the link watchdog are a few comparators and a counter. We allocate 5 µW for them, which is an assumption. The daily self-check's shared ADC and multiplexer are included in this allocation.
 
 **Row 10 · Low-voltage regulator.** Rows 1–3, 5, 8 and 9 run at 1.0 V from the 1.2 V output of the dual-output rectifier. That is 0.966 mW while grasping and in the worst case, and 0.955 mW at rest. A linear regulator passes the same current at 1.2 V that the load draws at 1.0 V, so it wastes (1.2 / 1.0 − 1) = 0.20 of the load: 0.20 × 0.966 = 0.193 mW and 0.20 × 0.955 = 0.191 mW. The drivers and the stimulation (rows 6 and 7) run from the ±4 V outputs directly.
 
@@ -195,7 +189,7 @@ M1 recording is the largest row: 0.883 mW, 56 % of the load while grasping and 5
 
 **Rest: 16 channels for the LFP gate.** Beta-band power (13–30 Hz) is spread widely across M1, so 16 channels spread over both arrays are enough to detect the beta drop that precedes movement. The other 176 amplifiers are off. When the gate fires, it wakes them. Because beta power starts falling 100–200 ms before movement, the 5–20 ms settling time is mostly hidden.
 
-**Grasping: the 96 most informative channels.** During the daily calibration, the external side ranks all 192 channels by their contribution to decoding (or by spike signal-to-noise ratio), retrains the decoder on the top 96, and reloads it. Halving the input layer halves the weights, from 0.88 to 0.45 Mbit, so a reload takes 0.45 Mbit / 106 kb/s ≈ 4.2 s instead of 8.3 s, and decoder compute falls from 0.011 to 0.006 mW. Re-ranking every day lets the selection follow units as they drift or are lost over months, which is why we keep 192 physical electrodes rather than implanting fewer.
+**Grasping: the 96 most informative channels.** At each calibration session, the external side ranks all 192 channels by how much decoding worsens without them, fits the decoder on the top 96, and reloads it. For the 32-unit network, halving the input layer halves the weights, from 0.88 to 0.45 Mbit, so a reload takes 0.45 Mbit / 106 kb/s ≈ 4.2 s instead of 8.3 s, and decoder compute falls from 0.011 to 0.006 mW; the linear decoder is small either way. Re-ranking at each session lets the selection follow units as they drift or are lost over months, which is why we keep 192 physical electrodes rather than implanting fewer.
 
 The saving depends on how much of the front end's power is shared between channels (bias, ADC, clock, digital back end), which cannot be switched off per channel. MiBMI does not publish that split. We therefore give two bounds: all of the 4.6 µW per channel can be gated, or 25 % of the front end's power is shared and stays on, which is an assumption.
 
@@ -228,7 +222,7 @@ We budget the two loops separately, because they answer different questions. The
 | Motor | Hand command over UART | \~2 | A third-party ROS interface runs a 500 Hz loop ([UIUC](https://gh.r-mj.com/uiuckimlab/psyonic_hand_control)) |
 | **Motor** | **Electronics total** | **\~26** | Plus mechanical motion; full hand closure takes 0.2 s ([UR marketplace](https://www.universal-robots.com/marketplace/products/01tTt00000BlAFJIA3/)); first movement after rest: see below |
 | Touch | Hand pressure sampling | \~2 | Assumption, 500 Hz; at least 200 Hz is needed for 5 ms frames, and at 200 Hz this step is 5 ms (worst case 22.6 ms) |
-| Touch | Robot-side analysis | \~1 | Assumption |
+| Touch | Robot-side feature extraction | \~1 | Assumption |
 | Touch | External headpiece | \~1 | Assumption |
 | Touch | Downlink, 64-bit packet at 106 kb/s | 0.6 | Calculated |
 | Touch | Wait for next encoder frame | 0–5 | 5 ms frame |
@@ -249,7 +243,7 @@ Reviewing the design turned up five risks, and each has a fix that keeps the cur
 
 **2. Stimulator process.** ±4 V rails are more than 65 nm transistors tolerate. The S1 chip is therefore made in 0.18 µm high-voltage CMOS, the process used for a 16-channel stimulator with a ±20 V supply ([16-channel HV stimulator, BioMed Eng OnLine 2017](https://link.springer.com/10.1186/s12938-017-0385-0)). The M1 chip stays in 65 nm, and both dies sit in the same titanium package. The 2.76 µW driver figure came from a different process, so the budget carries it at 2×.
 
-**3. Stimulation artifacts in M1.** Each S1 pulse appears as an artifact on the M1 channels. All active electrodes fire at the same instant, so each pulse period produces one artifact. We blank M1 for 1 ms around it: about 0.5 ms of biphasic pulse plus up to 0.4 ms of front-end recovery, which fast-recovery front ends achieve ([Hall et al., JSSC 2025](<https://bioee.ucsd.edu/papers/A%202.5%E2%80%9320%20kS:s%20In-Pixel%20Direct%20Digitization%20ECoG%20Front%20End%20With%20Submillisecond%20Stimulation%20Artifact%20Recovery%20-%20Hall%20(JSSC,%202025).pdf>)). This blanks 2 ms of each 20 ms bin at 100 Hz (10 %) and 6 ms at 300 Hz (30 %). The decoder's spike-band power is computed over the unblanked samples only and rescaled by their fraction, so every bin keeps its meaning. Artifact rejection of this kind has already been used in human closed-loop ICMS ([Weiss, 2018](https://core.ac.uk/download/158572558.pdf)). Blanking adds no latency.
+**3. Stimulation artifacts in M1.** Each S1 pulse appears as an artifact on the M1 channels. All active electrodes fire at the same instant, so each pulse period produces one short artifact. The team decided on 27 Nov to remove it by filtering in the M1 chip, with no link between the two chips: the decoder works on spike-band power at 300–1000 Hz over 20 ms bins, and a sub-millisecond artifact is a small part of each bin. Blanking M1 for about 1 ms around each pulse stays the fallback if filtering is not enough: about 0.5 ms of biphasic pulse plus up to 0.4 ms of front-end recovery, which fast-recovery front ends achieve ([Hall et al., JSSC 2025](<https://bioee.ucsd.edu/papers/A%202.5%E2%80%9320%20kS:s%20In-Pixel%20Direct%20Digitization%20ECoG%20Front%20End%20With%20Submillisecond%20Stimulation%20Artifact%20Recovery%20-%20Hall%20(JSSC,%202025).pdf>)). It would need one wire between the chips inside the package. Whether decoding holds up with stimulation running is still to be tested offline.
 
 **4. Headroom above perceptual threshold.** Human S1 detection thresholds started at a median of 31.5 µA at day 100 ([Hughes et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8500669)), which leaves little room under a 40 µA cap. We keep the cap and code intensity in two other ways. One is the number of electrodes in a group, from 1 to 4. The other is pulse frequency, from 50 to 300 Hz, because detection thresholds fall as frequency rises up to about 250 Hz ([Kim et al., PNAS 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4679002)). With the PEDOT:PSS coating (about 3 mC/cm² on flexible shanks), the cap could rise to 60 µA at 1.2 mC/cm², still under 40 % of that limit.
 
@@ -259,7 +253,7 @@ Reviewing the design turned up five risks, and each has a fix that keeps the cur
 
 | Value | Used here | Why it matters | Who |
 | --- | --- | --- | --- |
-| Impedance of our 1000 µm² SIROF sites | 50 kΩ at 1 kHz | Sets compliance voltage and stimulation power | Materials |
+| Impedance of our 1000 µm² SIROF sites | 50 kΩ (fresh implant); 70–140 kΩ for a chronic site (C7) | Sets compliance voltage and stimulation power | Materials |
 | Power of our velocity NN decoder | 0.016 mW with 32-unit hidden layers | The narrower network may lose accuracy; test it offline on recorded M1 data | Computer scientist |
 | PSYONIC touch-sensor streaming rate | 500 Hz assumed; ≥ 200 Hz needed | First step of the touch loop | Electronics |
 | Driver bias current per channel | 5.5 µW per driver (2× the 0.35 µm measurement) | 64× multiplier in the budget | Electronics |
