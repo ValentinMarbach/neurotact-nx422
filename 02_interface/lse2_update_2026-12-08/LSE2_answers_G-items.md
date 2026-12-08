@@ -1,10 +1,10 @@
 # LSE2 answers to the open gaps
 
-**G16 Pitch and footprint.** The probe is 8 combs of 8 shanks (8 × 8 array). Baseline 400 µm pitch: 2.8 mm square, 7.8 mm², about one finger. 800 µm: 5.6 mm, thumb and index, about 31 mm², half the detail. 4 × 16 at 400 µm: 6.0 × 1.2 mm, 7.2 mm², but needs four combs of 16. The 64 shanks, 256 sites and 256 wires are the same in all three. At 400 µm a 40 µA pulse reaches r = 176 µm, so neighbouring shanks stay independent. Overlap starts at about 52 µA. Still a team decision.
+**G16 Pitch and footprint.** Proposal: 4 rows × 16 shanks at 400 µm, built as 8 combs of 8 (two per row): a 6.0 × 1.2 mm strip, 7.2 mm². It spans the thumb–index distance (5.7 ± 1.4 mm, Martuzzi 2014), keeps all 64 shanks within 1.2 mm of the sulcus lip (they can reach 3b) and keeps the 400 µm resolution. Alternatives: 8 × 8 at 400 µm (2.8 mm, one finger) and 8 × 8 at 800 µm (5.6 mm, back rows away from the lip). The 64 shanks, 256 sites and 256 wires are the same in all three. At 400 µm a 40 µA pulse reaches r = 176 µm; overlap starts near 52 µA. Four ribbons per side leave 0.4 mm apart, so ribbon lines must be about 5 µm with 5 µm spaces (0.32 mm). Needs the team's agreement (C1).
 
-**G2 Craniotomy.** EE's 10 × 5 mm is an assumption. The ≥ 15 × 15 mm layout figure is probably set by the M1 Utah arrays sharing the opening, so a smaller S1 footprint would not shrink it. Check against Valentin's layout.
+**G2 Craniotomy.** About 15 × 15 mm minimum (Valentin's calculation in `people/valentin/wip/2026-11-27_C1_opening/`: about 14 mm front to back, 13 mm side to side), set mainly by the two M1 Utah arrays. His stiffener clearance (1.5 mm) and bone margin (2 mm) are assumptions; final size on the patient MRI. The earlier 10 × 5 mm is too small. With a 5.6 mm square at 800 µm it would be about 19 × 15 mm.
 
-**G3 One package or two.** The ribbons reach one package (about 30 mm). The limit is the feedthroughs: 460 on a 5–7 mm plate is a pitch of about 250–280 µm. I have no vendor source that this exists. If it does not, split into an S1 package (about 266) and an M1 package (192).
+**G3 One package or two.** One package is feasible (Heliya, D-017). About 460 feedthroughs are needed (192 M1, 256 S1, about 10 other). Co-fired alumina–platinum feedthroughs reach 1,000 per cm² (Gill 2013), so about 23–46 mm², a plate of 5–7 mm. No vendor has quoted this. Ribbons (about 30 mm) all reach the one package.
 
 **G12 Current range and compliance.** Cap 50 µA = 10 nC per phase at 200 µs. Compliance V = I × R + 1.5 V polarisation + 0.5 V headroom, at a chronic 140 kΩ.
 - 40 µA needs 7.6 V (±8 V). 50 µA needs 9 V (±10 V). 60 µA needs 10.4 V (±10 V is not enough). 100 µA needs 16 V (±16 V).

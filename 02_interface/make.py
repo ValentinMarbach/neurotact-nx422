@@ -211,7 +211,7 @@ def surgery():
     # risks
     x5, y5 = pos[4]; x6, y6 = pos[5]; x10, y10 = pos[9]
     s.box(x5, y5 + h + 22, BW, 100, "If a comb bleeds", "Stop, retract the stiffener, wait. Stepwise insertion allows a stop at any step.", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
-    s.box(x6, y6 + h + 22, BW, 100, "If a comb fails", "Cut at the backbone and leave it: 12.5 % of sites lost (32 of 256), about 0.05 % of the tissue block displaced.", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
+    s.box(x6, y6 + h + 22, BW, 100, "If a comb fails", "Cut at the backbone and leave it: 12.5 % of sites lost (32 of 256), about 0.06 % of the tissue block displaced.", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
     s.box(x10, y10 + h + 22, BW, 100, "No connector", "Replacing the package means replacing the probe. To be decided with EE.", RED, dash=True, fill=None, tcol=RED, tsize=17, ssize=14.5)
     s.caption(840, ["Brain swelling after the durotomy is left to the surgical team, but it lifts the backbones: the ribbon slack loop must absorb it.",
                     "Weakest input: the human pia force is not in any source we hold; 1 mN per shank comes from rodent data."])
@@ -232,8 +232,8 @@ def interface():
     s.arrow([(212, 170), (238, 170)], BLUE); s.arrow([(452, 170), (478, 170)], BLUE)
     # S1 lane
     s.box(30, 560, 180, 80, "Touch cortex", "S1 · feels touch", GREY, dash=True, fill=None, tsize=18, ssize=14.5)
-    s.box(240, 560, 210, 100, "Probe", "8 combs × 8 shanks, 256 sites", ORANGE, tsize=18, ssize=14.5)
-    s.box(480, 560, 230, 125, "Polyimide ribbon", "one per comb, continuous with it, about 30 mm, 32 lines each, merged before the package", ORANGE, tsize=18, ssize=14.5)
+    s.box(240, 560, 210, 100, "Probe", "4 rows × 16 shanks as 8 combs of 8, 256 sites", ORANGE, tsize=18, ssize=14.5)
+    s.box(480, 560, 230, 125, "Polyimide ribbon", "one per comb, about 30 mm, 32 lines of 5 µm, merged before the package", ORANGE, tsize=18, ssize=14.5)
     s.arrow([(238, 600), (212, 600)], ORANGE); s.arrow([(478, 600), (452, 600)], ORANGE)
     # middle left annotation
     s.box(240, 300, 470, 160, "Mechanics", "Comb backbones rest on the pia. Each ribbon leaves in a slack loop that absorbs brain motion, then is fixed at a notch in the skull edge. S1 and M1 ribbons share one opening.", GREY, dash=True, fill=None, tsize=18, ssize=15)

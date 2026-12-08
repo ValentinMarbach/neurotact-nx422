@@ -1,0 +1,58 @@
+% LSE2 text for the NeuroTact report, in the template's own structure.
+% Only the template's elements are used: subsections, Table 1 (same environment, columns and rows), plain paragraphs.
+% Paste each block under the matching heading. The Limitations text goes under the existing "4. LIMITATIONS" heading.
+
+% ===================== 3.1 Device design =====================
+\subsection{Device design}
+The probe is a flexible polyimide array of 64 shanks, each 10~\textmu m thick, 50~\textmu m wide and up to 4~mm long, so that it reaches both area~1 and area~3b of the S1 hand representation. Each shank carries four SIROF stimulation sites of about 1000~\textmu m$^2$, 500~\textmu m apart, the first 200~\textmu m from the tip, which gives 256 sites. The shanks are built as 8 combs of 8 and arranged in 4 rows of 16 at 400~\textmu m pitch, a strip of $6.0\times1.2$~mm (7.2~mm$^2$) along the lip of the central sulcus. This strip spans the $5.7\pm1.4$~mm between the thumb and index representations (Martuzzi 2014) and keeps all 64 shanks within 1.2~mm of the lip, so that they can reach area~3b; a square $8\times8$ array at 800~\textmu m would reach as far, but its back rows would lie away from the lip. The strip is our proposal for the open pitch decision (C1). The array displaces 0.128~mm$^3$, 0.44\,\% of the $6.0\times1.2\times4$~mm tissue block. The layers are summarized in Table~\ref{tab:materials}.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Materials, thicknesses and functions of the device layers.}
+  \label{tab:materials}
+  \begin{tabular}{|L{3.52cm}|L{4.23cm}|L{3.17cm}|}
+    \hline
+    \rowcolor{headergray}\textbf{Layer} & \textbf{Material} & \textbf{Thickness} \\ \hline
+    Substrate     & Polyimide PI-2611 & 5 \textmu m \\ \hline
+    Conductor     & Ti / Pt / Ti & 20 / 200 / 20 nm \\ \hline
+    Encapsulation & Polyimide PI-2611 & 5 \textmu m \\ \hline
+    Coating       & SIROF & about 300 nm \\ \hline
+    Other         & Al, sacrificial (removed at release) & 100 nm \\ \hline
+  \end{tabular}
+\end{table}
+
+A 36~\textmu m disc has the 1000~\textmu m$^2$ area but leaves only about 7~\textmu m per side on a 50~\textmu m shank, too little for three passing tracks. We therefore propose an elongated site of $20\times54$~\textmu m with the same area, which leaves 30~\textmu m for three 4~\textmu m tracks with 4~\textmu m gaps and avoids a second metal layer. A 4~\textmu m $\times$ 200~nm Pt track over 4~mm has a resistance of about 1~k$\Omega$ (resistivity $2\times10^{-7}~\Omega\,$m).
+
+With 200~\textmu s phases, the cap of 50~\textmu A is 10~nC per phase, i.e.\ 1.0~mC/cm$^2$ on a 1000~\textmu m$^2$ site. This is at the edge of the 1--5~mC/cm$^2$ reported for SIROF in vitro and above the 4~nC per phase at which McCreery's microelectrode studies, under long high-rate stimulation, reported damage. Shannon's criterion gives $k=1.0$ at 50~\textmu A, below the usual safe limit of 1.5, but 100~\textmu A would give $k=1.6$; since microelectrodes do not follow Shannon's relation (Cogan 2016), we use charge per phase as the main measure. Safety therefore rests on the cap, the voltage monitors and the duty cycle.
+
+The access resistance of a 1000~\textmu m$^2$ disc is $R=\rho/(4a)\approx49$~k$\Omega$ when fresh ($\rho=3.5~\Omega\,$m). We design for 140~k$\Omega$, an unsourced chronic estimate that includes scar. The stimulator must supply $V = IR + 1.5~\mathrm{V} + 0.5~\mathrm{V}$ (polarisation and headroom): 50~\textmu A at 140~k$\Omega$ needs 9~V, so a supply of at least $\pm10$~V. 100~\textmu A would need 16~V and is only possible with shorter pulses. The worst-case stimulation power for 64 sources at 50~\textmu A and 300~Hz is about 3.5~mW, within the 15~mW budget of the implant.
+
+% ===================== 3.2 Device fabrication =====================
+\subsection{Device fabrication}
+The probe is made on 4-inch silicon wafers in seven cleanroom steps with four photolithography masks. (1)~A 100~nm sacrificial Al layer is sputtered. (2)~The lower polyimide PI-2611, 5~\textmu m, is spun and cured at about 350~\textdegree C. (3)~Ti/Pt/Ti, 20/200/20 nm, is deposited and patterned into tracks and pads (mask~1). (4)~The surface is activated by O$_2$ plasma and the upper polyimide, 5~\textmu m, is spun and cured. (5)~The sites and pads are opened by O$_2$/CF$_4$ reactive ion etching through an Al hard mask (mask~2). (6)~SIROF, about 300~nm, is deposited by reactive sputtering and lifted off (mask~3). (7)~The probe outline is etched through both polyimide layers by deep O$_2$ etching (mask~4). The probes are then released by dissolving the aluminium anodically in NaCl solution. The tools are the standard ones for each step and are assumed, since no cleanroom has been chosen.
+
+The lower polyimide is cured first so that the metal sits on a stable surface, and its surface is activated so that the two polyimide layers bond; the platinum then sees the second cure, which is why Ti adhesion layers are placed on both sides of it. A 100~nm Pt layer cracked in the work we followed (Srikantharajah), hence 200~nm.
+
+Anodic dissolution of aluminium in neutral NaCl is published for MEMS release (Metz, Bertsch and Renaud 2005), but we found no report on a platinum and SIROF stack. The galvanic risk is low while the polyimide separates the metals and higher if pads touch the aluminium or are biased, so we keep the pads floating, the bath short, and would test the release on a sacrificial wafer first. The fallback is a thin SiO$_2$ sacrificial layer, whose etch would have to be checked against the Ti layers; water-soluble layers do not survive the 350~\textdegree C cure. None of these has been tried on our stack.
+
+% ===================== 3.3 Device characterization =====================
+\subsection{Device characterization}
+No test has been done, since the design is on paper; we list what we calculated and what would have to be measured. Buckling: the critical load is 4.5~mN at the 400~\textmu m bare tip ($E=8.5$~GPa, $P=\pi^2EI/(0.7L)^2$); it would be measured by inserting shanks into an agar phantom, and the pass criterion is no buckling at 1~mN, a value taken from rodent data. Access resistance: 49~k$\Omega$ fresh and 140~k$\Omega$ assumed chronic; it would be measured in saline as the voltage step at pulse onset divided by the current, and must lie within the $\pm10$~V design. Impedance at 1~kHz is not calculated and differs from the access resistance; it would be measured by spectroscopy in PBS, tracking each site against its own first value. Charge injection: 1.0~mC/cm$^2$ at 10~nC; it would be measured by voltammetry and pulsing in PBS, and the potential must stay inside the water window. Adhesion would be tested by soaking at 37~\textdegree C in PBS, with no delamination. The release would be tested on a wafer with the full stack, with no corrosion of Pt or SIROF.
+
+The daily self-check of the implant uses the access-resistance measurement, compared with each site's first value. The end-of-phase voltage is not used, since it also contains the electrode polarisation.
+
+% ===================== 3.4 Electronics: not LSE2 =====================
+\subsection{Electronics}
+
+% ===================== 3.5 Integration (LSE2 part) =====================
+\subsection{Integration}
+Each comb has 32 sites and so 32 lines, which continue as a ribbon of the same two polyimide layers, so there is no bond between shanks and cable. The four rows of the strip are 0.4~mm apart, so each ribbon must fit in that width: 32 lines of 5~\textmu m with 5~\textmu m spaces take 0.32~mm, and the two combs of a row leave to the left and to the right. The eight ribbons are merged into 256 lines before the package. We assume a ribbon of about 30~mm, which reaches the package in a skull recess and leaves a slack loop for brain motion; a 5~\textmu m $\times$ 200~nm Pt line of that length has about 6~k$\Omega$, a drop of 0.3~V at 50~\textmu A.
+
+After the package is sealed, the ribbons are bonded by anisotropic conductive film (ACF) to the outer feedthrough pads and sealed with silicone or parylene; gold ball bonds are the backup and need a gold pad finish. The ASICs are flip-chip mounted on a ceramic inside the package, so the two techniques are different joints. About 460 feedthroughs are needed (192 for M1, 256 for S1, about 10 for references and the coil). Co-fired alumina--platinum feedthroughs reach 1000 per cm$^2$ (Gill 2013), so they fit on a plate of about 5--7~mm and one package is feasible; no vendor has quoted this.
+
+The craniotomy is about $15\times15$~mm, a layout estimate that must hold the two M1 Utah arrays and the S1 probe, and it is still open. After the dura is opened, each comb is carried by a PEG stiffener with a 400~\textmu m bare tip and inserted in 18--36 steps of 100--200~\textmu m toward area~3b. Before release the sites are checked by their access resistance, which shows opens and shorts. The PEG dissolves in tissue fluid, the stiffener is withdrawn and the shanks stay. A failed comb is cut at the backbone and left in place, losing 12.5\,\% of the sites and displacing about 0.06\,\% of the tissue block. The PEG (melting at 60--80~\textdegree C) is moulded last, so the probe cannot be steam sterilised and ethylene oxide is assumed.
+
+% ===================== 4 Limitations (LSE2 part, text only, under the existing heading) =====================
+Nothing was fabricated or measured, so every number from the probe and its insertion is a calculation or an assumption that needs a test. The 1~mN force per shank comes from rodent data and the human pia force is not in any source we hold; the 400~\textmu m bare tip holds 4.5~mN, while a 700~\textmu m tip would hold 1.46~mN, only 1.45 times the target, and the team still has to choose. The 49~k$\Omega$ access resistance is calculated and the chronic 140~k$\Omega$ is an unsourced estimate, so the $\pm10$~V supply covers 50~\textmu A only if the real value is not higher. The 10~nC per phase is above the 4~nC damage level of McCreery's studies and at the edge of the in-vitro SIROF capacity, which is lower in vivo, so safety relies on the cap, the voltage monitors and the duty cycle.
+
+The anodic Al release is not shown on a Pt/SIROF stack, and the 4~\textmu m tracks and the elongated site are our proposal. The strip layout, the craniotomy size and the 5~\textmu m ribbon lines are proposals that still need the team's agreement (C1, C11) and a process check. The 460 feedthroughs rest on published densities, not on a vendor quote; the 30~mm ribbon and the long-term soak of the polyimide and ACF joints are unconfirmed, and a failed comb costs 12.5\,\% of the sites. The 0.4~\textdegree C heating assumes no blood flow, and ethylene oxide sterilisation of the PEG-moulded probe is assumed.

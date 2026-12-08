@@ -22,7 +22,7 @@ def masks():
         s.text(x0 + 16, 122, names[k][0], 22, WHITE, "700")
         for i, ln in enumerate(wrap(names[k][1], PW - 32, 15.5)):
             s.text(x0 + 16, 148 + i * 20, ln, 15.5, SUB)
-        s.text(x0 + 16, 205, "Comb: 8 shanks, 400 µm pitch (not to scale)", 14, GREY)
+        s.text(x0 + 16, 205, "One comb of 8 shanks, 400 µm pitch (not to scale)", 14, GREY)
         cx0 = x0 + 55; px = 36
         top = 225; slen = 150; bb = 20
         ocol = BLUE if k == 3 else GREY

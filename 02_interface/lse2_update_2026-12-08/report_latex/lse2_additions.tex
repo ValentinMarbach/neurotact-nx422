@@ -1,0 +1,80 @@
+% LSE2 additions, five independent blocks (A to E). Keep or delete each one. Template formatting only (figure, table with L{} columns, plain paragraphs).
+% Figure files: put the PNGs in a "figures/" folder next to the .tex (they are sent with this file).
+
+% ============================================================
+% A. FIGURES  (about 1.5 pages)
+% 6_masks.png and 7_crosssection.png -> 3.2 Device fabrication, after the process paragraph
+% 3_surgery.png and 4_interface.png  -> 3.5 Integration, after the insertion / connection paragraphs
+% Optional: 1_fabrication.png (3.2, whole process flow), 2_materials.png (3.1, layer stack), 5_limits.png (3.1, electrical limits)
+% ============================================================
+
+% --- in 3.2, add this sentence at the end of the first paragraph:
+The four masks are drawn in Figure~\ref{fig:masks} and the layer stack, to scale, in Figure~\ref{fig:section}.
+
+% --- in 3.2, after the paragraphs:
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/6_masks.png}
+  \caption{The four photolithography masks, each shown as a comb overview and a shank detail.}
+  \label{fig:masks}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/7_crosssection.png}
+  \caption{Cross-section of one shank through a site at true scale (50~\textmu m wide, 5~\textmu m polyimide per layer), on the wafer and after release.}
+  \label{fig:section}
+\end{figure}
+
+% --- in 3.5, add this sentence at the start of the "craniotomy" paragraph and the "ribbons" paragraph:
+The surgical sequence is shown in Figure~\ref{fig:surgery}. The connection between the probe, the ribbons and the package is shown in Figure~\ref{fig:interface}.
+
+% --- in 3.5, after the paragraphs:
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/3_surgery.png}
+  \caption{Surgical sequence from planning to closure, with the response to a failed or bleeding comb.}
+  \label{fig:surgery}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/4_interface.png}
+  \caption{Connection between the eight combs, the ribbons and the titanium package.}
+  \label{fig:interface}
+\end{figure}
+
+% ============================================================
+% B. DESIGN JUSTIFICATION  (about 0.3 page) -> 3.1, right after the first paragraph
+% ============================================================
+We chose polyimide shanks instead of the rigid silicon of Utah arrays for two reasons. The Utah array is silicon with a modulus of about 179~GPa and reaches 1.5~mm into S1, which is area~1 only, whereas our PI-2611 shanks have a modulus of 8.5~GPa and are 4~mm long, which is what allows sites in area~3b. A thin polyimide shank also displaces little tissue (0.41\,\% of the block it spans). SIROF is the site coating because its charge injection capacity is reported at 1 to 5~mC/cm$^2$ in vitro, well above bare platinum, and a 1000~\textmu m$^2$ site must inject 10~nC per phase.
+
+We split the 64 shanks into 8 combs of 8 instead of one 64-shank block for three reasons. A single stiffener across all 64 shanks would have to follow the curved gyrus, while a comb of 8 (2.8~mm) is short enough to stay straight. Each comb is inserted and released on its own, so that a bleed or a bad site stops one comb and not the whole probe. And a failed comb costs 8 of 64 shanks (12.5\,\% of the sites) instead of the whole array.
+
+% ============================================================
+% C. PITCH COMPARISON (small table) -> 3.1, after the paragraph that mentions the pitch
+% ============================================================
+Three layouts are possible with the same 64 shanks, 256 sites and 256 wires (Table~\ref{tab:pitch}). We propose the strip, built as 8 combs of 8 with two combs per row.
+
+\begin{table}[h]
+  \centering\small
+  \caption{Layouts of the 64 shanks.}
+  \label{tab:pitch}
+  \begin{tabular}{|L{2.6cm}|L{2.6cm}|L{3.2cm}|L{3.6cm}|}
+    \hline
+    \rowcolor{headergray}\textbf{Layout} & \textbf{Footprint} & \textbf{Gain} & \textbf{Loss} \\ \hline
+    $8\times8$ at 400~\textmu m & $2.8\times2.8$~mm, 7.8~mm$^2$ & finest detail, small footprint & covers one finger, not thumb and index (about 5.7~mm apart) \\ \hline
+    $8\times8$ at 800~\textmu m & $5.6\times5.6$~mm, about 31~mm$^2$ & reaches thumb and index & half the detail; back rows lie away from the sulcus lip, toward area 2 \\ \hline
+    $4\times16$ at 400~\textmu m (proposed) & $6.0\times1.2$~mm, 7.2~mm$^2$ & spans thumb and index, all shanks within 1.2~mm of the lip, finest detail & ribbon lines of 5~\textmu m so that four ribbons fit in the 0.4~mm row pitch \\ \hline
+  \end{tabular}
+\end{table}
+
+% ============================================================
+% D. BUCKLING DERIVATION -> 3.3 (replaces the buckling sentence) or 3.5 Insertion
+% ============================================================
+A shank that is pushed into the cortex behaves like a column loaded at its tip, and it buckles when the force exceeds the critical load $P_\mathrm{cr}=\pi^2EI/(KL)^2$. Here $E=8.5$~GPa is the modulus of the polyimide, $I=wt^3/12=4.2\times10^{-21}$~m$^4$ is the second moment of area of the $50\times10$~\textmu m cross-section, $L$ is the free length and $K=0.7$ for one fixed and one pinned end. An unsupported 4~mm shank buckles at 0.045~mN, far below the 1~mN needed to pierce the pia (a value from rodent data). The critical load depends on the free length as $1/L^2$: it is 0.71~mN at 1000~\textmu m, 1.46~mN at 700~\textmu m and 4.5~mN at 400~\textmu m, and the longest free length that still holds 1~mN is about 845~\textmu m. We therefore stiffen the shank with PEG except for a bare tip of 400~\textmu m, and advance it in steps: the remaining 3.6~mm in steps of 100 to 200~\textmu m gives 18 to 36 steps, and the stiffener supports the shank between steps.
+
+% ============================================================
+% E. FAILURE MODES -> 3.5, after the insertion paragraph (or in 4 Limitations)
+% ============================================================
+Four failures can happen during or after implantation. If a comb bleeds on insertion, we stop, retract the stiffener and wait, and the stepwise insertion allows a stop at any step. If a comb fails the site check, it is cut at the backbone and left in place, which loses 12.5\,\% of the sites (32 of 256) and displaces about 0.06\,\% of the tissue block. If the release of the probes from the wafer fails, the fallback is a thin SiO$_2$ sacrificial layer in place of the aluminium. If the ribbon or its bond to the package fails, the slack loop absorbs brain motion and the gold ball bonds are the backup to the ACF joint; but a ribbon cannot be replaced without replacing the probe, because there is no connector.
