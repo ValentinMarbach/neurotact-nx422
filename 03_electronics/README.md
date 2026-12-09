@@ -21,11 +21,11 @@ Legend: `[x]` done · `[ ] 🟡` in progress · `[ ]` missing.
 - [ ] 🟡 Filter + ADC architecture (block diagram) and front-end trade-offs → MiBMI kept as is (Alae: 24 front ends × 8 ch, 10-bit SAR ADC each); block diagram and our own justification still to write
 
 ## Stimulation (guidelines)
-- [x] Pulse parameters (amplitude, width, frequency, biphasic, timing) → D-005, 2-pager §2
+- [x] Pulse parameters (amplitude, width, frequency, biphasic, timing) → D-032 (0–50 µA, 200 µs/phase, 10 nC, ≤ 300 Hz, charge window 1.0 µC/s per site, D-031)
 - [x] Current vs voltage control and why → current-steering drivers, charge set independently of impedance — [stimulator](electronics_and_power.md#stimulator)
 - [ ] 🟡 Stimulator circuit architecture (block diagram): 64 drivers + switch matrix to 256 sites → described in text (monopolar, DC-blocking caps, switch matrix); diagram missing
-- [ ] 🟡 Compliance voltage from site impedance at 40 µA (TA) → current design ±4 V = 40 µA × 50 kΩ + 1.5 V + 0.5 V (fresh implant) — [stimulator](electronics_and_power.md#stimulator). To revisit: tissue access resistance 70–140 kΩ for a chronic site (LSE1 estimate, Defne) → ±7.6 V at 40 µA, ≥ ±12 V at 100 µA (`01_application/lse1/LSE1_Decisions_Full_Explanations_EN.pdf` §3) — depends on C7
-- [x] **TA:** safety limits in hardware, independent of the algorithm (max current, charge balance, link loss) → 40 µA cap, DC-blocking caps, brownout off, 15 ms link-loss ramp, CRC before firing, impedance check — [safety and supply](electronics_and_power.md#safety-and-supply), D-019. LSE1 proposes a charge-based cap instead (10–12 nC/phase, 20 nC absolute, disable site if E_mc < −0.6 V; LSE1 full explanations §5) — C7
+- [x] Compliance voltage from site impedance (TA) → ±10 V = 50 µA × 140 kΩ (chronic access resistance; 49 kΩ fresh, ρ/4a) + 1.5 V polarisation + 0.5 V headroom = 9 V; reaches the 50 µA cap up to 160 kΩ — [stimulator](electronics_and_power.md#stimulator), D-018, C7 closed 9 Dec
+- [x] **TA:** safety limits in hardware, independent of the algorithm (max current, charge balance, link loss) → 50 µA / 10 nC cap, 1.0 µC/s per-site charge window, DC-blocking caps (100 mV per phase, ≥ 25 V), brownout off, 15 ms link-loss ramp, CRC before firing, impedance check — [safety and supply](electronics_and_power.md#safety-and-supply), D-019; daily self-check limits E_mc −0.6 V, interphase −1.5 V (D-030)
 
 ## On-chip intelligence (TA feedback)
 - [ ] 🟡 Define the NN concretely: inputs, outputs, size, update rate; ops/s and power → Alae draft: ridge regression baseline (768 weights, < 0.1 µW); 32-unit network option (~110 k weights, 0.016 mW, budgeted)
@@ -38,9 +38,9 @@ Legend: `[x]` done · `[ ] 🟡` in progress · `[ ]` missing.
 | Quantity | Value | Source |
 |---|---|---|
 | Implant power ceiling | 15 mW | D-014 |
-| Implant dissipation | 2.2 mW grasping · 3.9 mW worst · 2.1 mW rest · 2.2 mW daily mean | (calc) [power budget](electronics_and_power.md#power-budget) |
-| With M1 channel selection | 0.9–1.2 mW daily mean | (calc) D-023 |
-| Current drivers | 64, ±4 V compliance, 40 µA cap | D-004, D-005 |
+| Implant dissipation | 3.5 mW grasping · 5.2 mW worst · 3.3 mW rest · 3.4 mW daily mean | (calc) [power budget](electronics_and_power.md#power-budget) |
+| With M1 channel selection | 2.1–2.4 mW daily mean | (calc) D-023 |
+| Current drivers | 64, ±10 V compliance, 50 µA (10 nC) cap, 1.0 µC/s per-site window; bias 18.4 µW each (1.18 mW total) | D-004, D-018, D-032 |
 | Data across the skin | ~3 kb/s out + ~13 kb/s in (raw ≥ 100 kb/s each way) | D-025, D-020 |
 | MiBMI reference front end | 883 µW, 192 ch; two chips, ~8 mm² total (2.46 mm² BMI chipset) | Shaeri 2024; EPFL news 2024 |
 | Latency (electronics) | motor ~26 ms · touch ~5–20 ms | (calc) |

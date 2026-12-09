@@ -5,33 +5,36 @@ from the checklists in each section README (click a section to zoom in). The blo
 rewritten by `/status`.
 
 <!-- PROGRESS:START -->
-_Updated 2026-12-08 by `tools/progress.py` — █ done ▒ in progress · missing_
+_Updated 2026-12-09 by `tools/progress.py` — █ done ▒ in progress · missing_
 
 | Section | Progress | Done | In progress | Missing | Owner |
 |---|---|---|---|---|---|
 | 🟢 [01 Application & state of the art](01_application/README.md) | `████████████` | 7/7 | 0 | 0 | Valentin (neuroscience / LSE1) |
 | 🟡 [02 Implantable interface (§1)](02_interface/README.md) | `█████▒▒▒▒▒▒·` | 5/12 | 6 | 1 | Defne (materials, fabrication, surgery / LSE2) |
-| 🟡 [03 Electronics (§2)](03_electronics/README.md) | `█████▒▒▒▒▒··` | 7/16 | 7 | 2 | Heliya (circuits, power — EE) · Alae (on-chip AI, decoder/encoder, latency — CS) |
+| 🟡 [03 Electronics (§2)](03_electronics/README.md) | `██████▒▒▒▒··` | 8/16 | 6 | 2 | Heliya (circuits, power — EE) · Alae (on-chip AI, decoder/encoder, latency — CS) |
 | 🟡 [04 Integration (§3)](04_integration/README.md) | `███████▒▒▒▒▒` | 4/7 | 3 | 0 | Heliya (power, link) + Defne (bonding, package, surgery) |
 | 🔴 [06 Figures](06_figures/README.md) | `██··········` | 1/7 | 0 | 6 | everyone (each draws the figures of their section) |
-| **Total** | `██████▒▒▒▒··` | **24/49** | 16 | 9 | |
+| **Total** | `██████▒▒▒▒··` | **25/49** | 15 | 9 | |
 <!-- PROGRESS:END -->
 
 ## Blockers and next actions
 <!-- BLOCKERS:START -->
-_Initial audit, 2026-11-24._
+_Updated 2026-12-09 (Heliya). Presentation 10–11 Dec, report draft 14 Dec, final 18 Dec 12:00._
 
-**Resolve first (design freeze, Fri 28 Nov)** — see `DECISIONS.md`:
-1. ~~**C2 Scope**~~ ✅ motor BCI is part of NeuroTact (D-024); population settled (D-015). **C7** current cap and safety criterion (also sets the compliance voltage). New: **C8** daily vs one-time calibration, **C9** blanking link, **C10** stimulator base chip.
-2. **C1 Pitch** 400 µm (2.8 mm) vs 800 µm (5.6 mm).
-3. **C4 / C5** bonding method; stiffener and buckling for 4 mm shanks.
+**Conflicts:** C1, C4, C5, C7, C10, C11, C12 closed on 9 Dec (see `DECISIONS.md`, confirm at the rehearsal).
+S1 stimulation is now 0–50 µA / 10 nC / ±10 V / unbiased SIROF with a 1.0 µC/s per-site window (D-032, D-031);
+power budget redone: 3.5 mW grasping, 5.2 mW worst, 3.3 mW rest, 3.4 mW daily mean.
+Still open: **C13** ~460 hermetic feedthroughs on one plate (no vendor source; fallback two packages) — Defne + Valentin.
 
-**Biggest gaps vs the guidelines** (nothing in the repo yet):
-4. Recording chain: amplitude/bandwidth, sampling rate, filter + ADC architecture, data rate per stage — Heliya → `03_electronics/recording/`
-5. Power budget per block incl. inductive link losses — Heliya → `04_integration/README.md`
-6. On-chip NN defined (inputs/outputs/size/rate) with ops/s and power — Alae → `03_electronics/on-chip-ai/`
-7. Stimulator block diagram + hardware safety limits + compliance voltage — Heliya → `03_electronics/stimulation/`
-8. Mask layout, top view per fabrication step + tools per step — Defne → `02_interface/masks/`, `fabrication/`
-9. System block diagram (data rate per link, power per block) — all → `06_figures/`
-10. Drift detection signal + stimulation artifact handling — Alae + Heliya
+**To confirm or fix before the report:**
+1. Polyimide modulus 8.5 GPa (buckling, D-002) against the PI-2611 datasheet — Defne.
+2. Decoding accuracy at 96 vs 192 M1 channels (D-023) and ridge vs 32-unit network (D-028) offline — Alae.
+3. Coil/scalp heating at the worst case (2.1 W/kg by the crude bound) — field simulation or a cited one — Heliya.
+4. Slides still showing 40 µA / ±4 V / 2.8 mm / 4 combs of 16 / 2.4 mW: align with D-032, D-012 and the new budget — everyone, own slides.
+
+**Gaps vs the guidelines:**
+5. Filter + ADC block diagram and front-end justification — Heliya + Alae → `03_electronics/`.
+6. Stimulator block diagram (64 drivers, switch matrix, DC caps, monitors) — Heliya → `06_figures/`.
+7. System block diagram with data rate per link and power per block — all → `06_figures/`.
+8. Mask layout per fabrication step and tools per step — Defne → `02_interface/masks/`, `fabrication/`.
 <!-- BLOCKERS:END -->

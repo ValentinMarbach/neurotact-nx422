@@ -28,3 +28,13 @@ Answered Alae's gaps G3 (one package, already D-017), G5/G10 (packet layouts, D-
 G21 (883 µW is MiBMI measured, upper bound at 2 kS/s), G22 (13.56 MHz justification), G23 (D-030), G14 (D-031);
 proposed the C4 answer; Shannon replaced by charge per phase, SIROF bench-vs-tissue caveat, C7 options written out.
 **Next:** C7 with Valentin + Defne; C10 base chip; recording-chain items; block diagrams.
+
+## 2026-12-09
+**Done:** chose the S1 stimulation parameters from references (C7 closed, D-032): 0–50 µA, 200 µs, 10 nC = 1.0 mC/cm²,
+the same density as the chronic human Utah S1 maximum (100 µA × 200 µs on ~2000 µm², Hughes 2021); unbiased SIROF;
+compliance ±10 V (50 µA × 140 kΩ + 2 V = 9 V); charge window 1.0 µC/s per site (D-031). Redid the power budget
+(driver bias scaled to 20 V = 1.18 mW is now the largest row): 3.5 / 5.2 / 3.3 mW, daily mean 3.4 mW; channel selection
+2.1–2.4 mW. Updated the electronics document (+ PDF), 02/03/04 READMEs, DECISIONS (C1, C4, C5, C7, C10, C11, C12 closed;
+D-002, D-012, D-013, D-018, D-019, D-021 updated; D-029/D-030 accepted; D-005 superseded; new C13 feedthroughs) and my slides.
+This branch also carries the scientific fixes of 8 Dec that were missing on main (earlier patch pushed instead of the amended one).
+**Next:** rehearsal; confirm D-032 with Valentin + Defne; stimulator and system block diagrams; ADC block diagram.
